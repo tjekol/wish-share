@@ -13,7 +13,11 @@ struct WishListView: View {
     @Environment(\.dismiss) private var dismiss
 
     private var wishList: WishList {
-        controller.wishLists.first(where: { $0.id == wishListID }) ?? WishList(name: "", ownerID: User.test.id)
+        controller.wishList(id: wishListID) ?? WishList(name: "", ownerID: User.test.id)
+    }
+
+    private var isOwned: Bool {
+        controller.isOwned(wishListID)
     }
 
     init(wishList: WishList, controller: WishListController) {
@@ -75,12 +79,14 @@ struct WishListView: View {
             WishView(controller: controller, wishListID: wishListID, wish: wish)
         }
         .toolbar {
-            ToolbarItem(placement: .destructiveAction) {
-                Button {
-                    Task { await controller.deleteWishList(to: wishListID) }
-                    dismiss()
-                } label: {
-                    Label("Slett liste", systemImage: "trash")
+            if isOwned {
+                ToolbarItem(placement: .destructiveAction) {
+                    Button {
+                        Task { await controller.deleteWishList(to: wishListID) }
+                        dismiss()
+                    } label: {
+                        Label("Slett liste", systemImage: "trash")
+                    }
                 }
             }
         }

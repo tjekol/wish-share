@@ -25,6 +25,23 @@ struct HomeView: View {
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
 
+                if !controller.sharedWishLists.isEmpty {
+                    Section("Delt med deg") {
+                        ForEach(controller.sharedWishLists) { wishList in
+                            Button {
+                                selectedWishList = wishList
+                            } label: {
+                                WishListRow(wishList: wishList, ownerName: controller.ownerName(for: wishList))
+                            }
+                            .buttonStyle(.plain)
+                            .listRowInsets(EdgeInsets(top: 3, leading: 16, bottom: 3, trailing: 16))
+                        }
+                    }
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    .fontDesign(.serif)
+                }
+
                 Section("Dine ønskelister") {
                     if controller.wishLists.isEmpty {
                         ContentUnavailableView(

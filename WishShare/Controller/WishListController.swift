@@ -11,9 +11,26 @@ import Supabase
 @MainActor
 final class WishListController: ObservableObject {
     @Published var wishLists: [WishList] = []
+    // TODO: Hentes fra Supabase når deling er implementert. Kun mockdata i demo.
+    @Published var sharedWishLists: [WishList] = []
     @Published var errorMessage: String?
 
     private var isDemo = false
+
+    /// Ønskelisten med denne id-en, enten den er egen eller delt.
+    func wishList(id: WishList.ID) -> WishList? {
+        wishLists.first { $0.id == id } ?? sharedWishLists.first { $0.id == id }
+    }
+
+    /// Egne lister kan slettes, men ikke reserveres fra.
+    func isOwned(_ wishListID: WishList.ID) -> Bool {
+        wishLists.contains { $0.id == wishListID }
+    }
+
+    // TODO: Slå opp i ekte brukere når deling hentes fra Supabase.
+    func ownerName(for wishList: WishList) -> String? {
+        User.mockFriends.first { $0.id == wishList.ownerID }?.name
+    }
 
     init(demoData: Bool = false) {
         if demoData {
@@ -40,11 +57,13 @@ final class WishListController: ObservableObject {
                 ownerID: User.test.id
             ),
         ]
+        sharedWishLists = WishList.mockShared
     }
 
     func clearData() {
         isDemo = false
         wishLists = []
+        sharedWishLists = []
     }
 
     func fetchWishLists() async {

@@ -7,6 +7,8 @@ import SwiftUI
 
 struct WishListRow: View {
     let wishList: WishList
+    /// Navn på den som laget listen. Utelates for egne lister.
+    var ownerName: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -19,6 +21,12 @@ struct WishListRow: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
+
+            if let ownerName {
+                Label(ownerName, systemImage: "person.crop.circle")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -27,6 +35,9 @@ struct WishListRow: View {
 }
 
 #Preview {
-    WishListRow(wishList: WishListController(demoData: true).wishLists[0])
-        .padding()
+    VStack {
+        WishListRow(wishList: WishListController(demoData: true).wishLists[0])
+        WishListRow(wishList: WishList.mockShared[0], ownerName: User.ingrid.name)
+    }
+    .padding()
 }
