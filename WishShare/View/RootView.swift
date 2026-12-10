@@ -26,4 +26,5 @@ struct RootView: View {
     RootView()
         .environmentObject(AuthController())
         .environmentObject(WishListController())
+        .environmentObject(AddFriendsController())
 }

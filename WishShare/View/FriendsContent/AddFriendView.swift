@@ -27,6 +27,18 @@ struct AddFriendView: View {
                     .foregroundStyle(.secondary)
             }
         }
+        .overlay {
+            if controller.userList.isEmpty {
+                ContentUnavailableView(
+                    "Ingen brukere",
+                    systemImage: "person.2",
+                    description: Text("Fant ingen registrerte brukere å søke blant.")
+                )
+            }
+        }
+        .task {
+            await controller.fetchUsers()
+        }
         .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Søk etter venner")
         .navigationTitle("Legg til venner")
         .navigationBarTitleDisplayMode(.inline)
@@ -34,7 +46,9 @@ struct AddFriendView: View {
 }
 
 #Preview {
-    NavigationStack {
-        AddFriendView(controller: AddFriendsController())
+    let controller = AddFriendsController()
+    controller.loadDemoData()
+    return NavigationStack {
+        AddFriendView(controller: controller)
     }
 }

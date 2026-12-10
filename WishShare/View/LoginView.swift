@@ -9,6 +9,7 @@ import SwiftUI
 struct LoginView: View {
     @EnvironmentObject private var authController: AuthController
     @EnvironmentObject private var wishListController: WishListController
+    @EnvironmentObject private var addFriendsController: AddFriendsController
 
     var body: some View {
         VStack(spacing: 16) {
@@ -61,6 +62,7 @@ struct LoginView: View {
 
             Button {
                 wishListController.loadDemoData()
+                addFriendsController.loadDemoData()
                 authController.continueAsDemo()
             } label: {
                 Text("Prøv demo")
