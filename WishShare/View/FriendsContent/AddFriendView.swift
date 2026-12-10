@@ -7,11 +7,17 @@ import SwiftUI
 
 struct AddFriendView: View {
     @ObservedObject var controller: AddFriendsController
+    @EnvironmentObject private var authController: AuthController
     @State private var searchText: String = ""
 
+    /// Alle andre registrerte brukere – innlogget bruker vises ikke.
+    private var availableUsers: [User] {
+        controller.userList.filter { $0.id != authController.currentUserID }
+    }
+
     private var filteredUsers: [User] {
-        guard !searchText.isEmpty else { return controller.userList }
-        return controller.userList.filter {
+        guard !searchText.isEmpty else { return availableUsers }
+        return availableUsers.filter {
             $0.username.localizedCaseInsensitiveContains(searchText)
                 || $0.name.localizedCaseInsensitiveContains(searchText)
         }
@@ -28,7 +34,7 @@ struct AddFriendView: View {
             }
         }
         .overlay {
-            if controller.userList.isEmpty {
+            if availableUsers.isEmpty {
                 ContentUnavailableView(
                     "Ingen brukere",
                     systemImage: "person.2",
@@ -51,4 +57,5 @@ struct AddFriendView: View {
     return NavigationStack {
         AddFriendView(controller: controller)
     }
+    .environmentObject(AuthController())
 }
