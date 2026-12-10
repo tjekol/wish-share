@@ -41,16 +41,19 @@ struct WishView: View {
                     Link(link, destination: url)
                 }
                 Spacer()
-                Button {
-                    
-                } label: {
-                    Label("Reserver ønske", systemImage: "gift")
+                // Man reserverer bare ønsker på andres lister, ikke sine egne.
+                if !controller.isOwned(wishListID) {
+                    Button {
+
+                    } label: {
+                        Label("Reserver ønske", systemImage: "gift")
+                    }
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(.tint, in: RoundedRectangle(cornerRadius: 16))
                 }
-                .font(.headline)
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .padding()
-                .background(.tint, in: RoundedRectangle(cornerRadius: 16))
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding()
