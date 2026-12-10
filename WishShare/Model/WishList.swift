@@ -8,13 +8,14 @@ import Foundation
 struct WishList: Identifiable, Hashable, Codable {
     var id: UUID = UUID()
     var name: String
-    var eventDate: Date
+    var description: String?
+    var createdAt: Date = .now
     var wishes: [Wish] = []
     var ownerID: UUID
 
     enum CodingKeys: String, CodingKey {
-        case id, name, wishes
-        case eventDate = "event_date"
+        case id, name, description, wishes
+        case createdAt = "created_at"
         case ownerID = "owner_id"
     }
 }

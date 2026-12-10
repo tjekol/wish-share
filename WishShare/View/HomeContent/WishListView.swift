@@ -13,7 +13,7 @@ struct WishListView: View {
     @Environment(\.dismiss) private var dismiss
 
     private var wishList: WishList {
-        controller.wishLists.first(where: { $0.id == wishListID }) ?? WishList(name: "", eventDate: .now, ownerID: User.test.id)
+        controller.wishLists.first(where: { $0.id == wishListID }) ?? WishList(name: "", ownerID: User.test.id)
     }
 
     init(wishList: WishList, controller: WishListController) {
