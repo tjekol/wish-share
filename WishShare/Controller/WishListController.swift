@@ -26,7 +26,6 @@ final class WishListController: ObservableObject {
         wishLists = [
             WishList(
                 name: "Bursdagsønsker",
-                occasion: .birthday,
                 eventDate: .now,
                 wishes: [
                     Wish(name: "AirPods Pro", description: "Med aktiv støyreduksjon", price: 2999, link: "https://apple.com", isReserved: false),
@@ -36,7 +35,6 @@ final class WishListController: ObservableObject {
             ),
             WishList(
                 name: "Juleønsker",
-                occasion: .christmas,
                 eventDate: .now,
                 wishes: [
                     Wish(name: "Ullgenser", description: "Str. M, gjerne grå", price: 899, isReserved: false),
@@ -65,8 +63,8 @@ final class WishListController: ObservableObject {
         }
     }
 
-    func addWishList(name: String, occasion: WishList.Occasion, eventDate: Date, ownerID: UUID) async {
-        let wishList = WishList(name: name, occasion: occasion, eventDate: eventDate, ownerID: ownerID)
+    func addWishList(name: String, eventDate: Date, ownerID: UUID) async {
+        let wishList = WishList(name: name, eventDate: eventDate, ownerID: ownerID)
 
         guard !isDemo else {
             wishLists.append(wishList)
@@ -146,20 +144,18 @@ final class WishListController: ObservableObject {
 private struct WishListPayload: Encodable {
     let id: UUID
     let name: String
-    let occasion: String
     let eventDate: Date
     let ownerID: UUID
 
     init(_ wishList: WishList) {
         id = wishList.id
         name = wishList.name
-        occasion = wishList.occasion.rawValue
         eventDate = wishList.eventDate
         ownerID = wishList.ownerID
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, name, occasion
+        case id, name
         case eventDate = "event_date"
         case ownerID = "owner_id"
     }

@@ -13,7 +13,7 @@ struct WishListView: View {
     @Environment(\.dismiss) private var dismiss
 
     private var wishList: WishList {
-        controller.wishLists.first(where: { $0.id == wishListID }) ?? WishList(name: "", occasion: .other, eventDate: .now, ownerID: User.test.id)
+        controller.wishLists.first(where: { $0.id == wishListID }) ?? WishList(name: "", eventDate: .now, ownerID: User.test.id)
     }
 
     init(wishList: WishList, controller: WishListController) {
@@ -66,7 +66,7 @@ struct WishListView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(Color(.systemGroupedBackground))
-        .navigationTitle(wishList.occasion.displayName)
+        .navigationTitle(wishList.name)
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $isPresentingCreateWish) {
             CreateWishView(controller: controller, wishListID: wishListID)

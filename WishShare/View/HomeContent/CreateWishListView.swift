@@ -11,7 +11,6 @@ struct CreateWishListView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var title: String = ""
-    @State private var occasion: WishList.Occasion = .birthday
     @State private var eventDate: Date = .now
 
     var body: some View {
@@ -21,17 +20,6 @@ struct CreateWishListView: View {
                     fieldSection(title: "Ønskeliste navn") {
                         TextField("Bursdagsønsker🎂", text: $title)
                     }
-                    fieldSection(title: "Anledning") {
-                        Picker("", selection: $occasion) {
-                            ForEach(WishList.Occasion.allCases) { occasion in
-                                Text(occasion.displayName).tag(occasion)
-                            }
-                        }
-                        .pickerStyle(.menu)
-                        .labelsHidden()
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-
                     fieldSection(title: "Dato") {
                         DatePicker("", selection: $eventDate, displayedComponents: .date)
                             .labelsHidden()
@@ -43,7 +31,7 @@ struct CreateWishListView: View {
             }
 
             Button {
-                Task { await controller.addWishList(name: title, occasion: occasion, eventDate: eventDate, ownerID: authController.currentUserID) }
+                Task { await controller.addWishList(name: title, eventDate: eventDate, ownerID: authController.currentUserID) }
                 dismiss()
             } label: {
                 Text("Lag ønskeliste")
