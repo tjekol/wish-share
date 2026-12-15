@@ -27,4 +27,5 @@ struct ContentView: View {
     ContentView()
         .environmentObject(AuthController())
         .environmentObject(WishListController(demoData: true))
+        .environmentObject(AddFriendsController())
 }

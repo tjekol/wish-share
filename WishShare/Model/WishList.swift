@@ -8,32 +8,38 @@ import Foundation
 struct WishList: Identifiable, Hashable, Codable {
     var id: UUID = UUID()
     var name: String
-    var occasion: Occasion
-    var eventDate: Date
+    var description: String?
+    var createdAt: Date = .now
     var wishes: [Wish] = []
     var ownerID: UUID
 
     enum CodingKeys: String, CodingKey {
-        case id, name, occasion, wishes
-        case eventDate = "event_date"
+        case id, name, description, wishes
+        case createdAt = "created_at"
         case ownerID = "owner_id"
     }
+}
 
-    enum Occasion: String, CaseIterable, Identifiable, Hashable, Codable {
-        case birthday
-        case christmas
-        case wedding
-        case other
-
-        var id: String { rawValue }
-
-        var displayName: String {
-            switch self {
-            case .birthday: "Bursdag"
-            case .christmas: "Jul"
-            case .wedding: "Bryllup"
-            case .other: "Annet"
-            }
-        }
-    }
+extension WishList {
+    // Mockdata frem til deling hentes fra Supabase.
+    static let mockShared: [WishList] = [
+        WishList(
+            name: "Bursdagsønsker",
+            description: "Fyller 30 i mars!",
+            wishes: [
+                Wish(name: "Pizzastål", description: "Til ovn", price: 899, link: "https://www.jernia.no", isReserved: false),
+                Wish(name: "Løpesko", description: "Str. 38, helst nøytrale", price: 1599, isReserved: true),
+                Wish(name: "Kaffekvern", description: "Gjerne manuell", price: 749, isReserved: false),
+            ],
+            ownerID: User.ingrid.id
+        ),
+        WishList(
+            name: "Juleønsker",
+            wishes: [
+                Wish(name: "Brettspill", description: "Noe for fire spillere", price: 499, isReserved: false),
+                Wish(name: "Ullsokker", description: "Str. 44", price: 249, isReserved: false),
+            ],
+            ownerID: User.mathias.id
+        ),
+    ]
 }

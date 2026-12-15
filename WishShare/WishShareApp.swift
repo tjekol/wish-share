@@ -11,6 +11,7 @@ import SwiftUI
 struct WishShareApp: App {
     @StateObject private var authController = AuthController()
     @StateObject private var wishListController = WishListController()
+    @StateObject private var addFriendsController = AddFriendsController()
 
     var body: some Scene {
         WindowGroup {
@@ -18,5 +19,6 @@ struct WishShareApp: App {
         }
         .environmentObject(authController)
         .environmentObject(wishListController)
+        .environmentObject(addFriendsController)
     }
 }

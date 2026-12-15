@@ -16,12 +16,8 @@ struct WishListHeader: View {
                 .fontDesign(.serif)
                 .foregroundStyle(.primary)
 
-            HStack {
-                Text(wishList.eventDate.formatted(date: .abbreviated, time: .omitted))
-                    .font(.subheadline)
-                    .fontDesign(.serif)
-                    .foregroundStyle(.secondary)
-                Text(wishList.occasion.displayName)
+            if let description = wishList.description {
+                Text(description)
                     .font(.subheadline)
                     .fontDesign(.serif)
                     .foregroundStyle(.secondary)

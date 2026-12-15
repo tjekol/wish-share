@@ -8,6 +8,7 @@ import SwiftUI
 struct ProfileView: View {
     @EnvironmentObject private var authController: AuthController
     @EnvironmentObject private var wishListController: WishListController
+    @EnvironmentObject private var addFriendsController: AddFriendsController
 
     var body: some View {
         NavigationStack {
@@ -41,6 +42,7 @@ struct ProfileView: View {
                     Button {
                         Task {
                             wishListController.clearData()
+                            addFriendsController.clearData()
                             await authController.logOut()
                         }
                     } label: {

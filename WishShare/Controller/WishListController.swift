@@ -11,9 +11,26 @@ import Supabase
 @MainActor
 final class WishListController: ObservableObject {
     @Published var wishLists: [WishList] = []
+    // TODO: Hentes fra Supabase når deling er implementert. Kun mockdata i demo.
+    @Published var sharedWishLists: [WishList] = []
     @Published var errorMessage: String?
 
     private var isDemo = false
+
+    /// Ønskelisten med denne id-en, enten den er egen eller delt.
+    func wishList(id: WishList.ID) -> WishList? {
+        wishLists.first { $0.id == id } ?? sharedWishLists.first { $0.id == id }
+    }
+
+    /// Egne lister kan slettes, men ikke reserveres fra.
+    func isOwned(_ wishListID: WishList.ID) -> Bool {
+        wishLists.contains { $0.id == wishListID }
+    }
+
+    // TODO: Slå opp i ekte brukere når deling hentes fra Supabase.
+    func ownerName(for wishList: WishList) -> String? {
+        User.mockFriends.first { $0.id == wishList.ownerID }?.name
+    }
 
     init(demoData: Bool = false) {
         if demoData {
@@ -26,8 +43,6 @@ final class WishListController: ObservableObject {
         wishLists = [
             WishList(
                 name: "Bursdagsønsker",
-                occasion: .birthday,
-                eventDate: .now,
                 wishes: [
                     Wish(name: "AirPods Pro", description: "Med aktiv støyreduksjon", price: 2999, link: "https://apple.com", isReserved: false),
                     Wish(name: "Kokebok", description: "Ny italiensk kokebok", price: 349, isReserved: false),
@@ -36,19 +51,19 @@ final class WishListController: ObservableObject {
             ),
             WishList(
                 name: "Juleønsker",
-                occasion: .christmas,
-                eventDate: .now,
                 wishes: [
                     Wish(name: "Ullgenser", description: "Str. M, gjerne grå", price: 899, isReserved: false),
                 ],
                 ownerID: User.test.id
             ),
         ]
+        sharedWishLists = WishList.mockShared
     }
 
     func clearData() {
         isDemo = false
         wishLists = []
+        sharedWishLists = []
     }
 
     func fetchWishLists() async {
@@ -65,8 +80,8 @@ final class WishListController: ObservableObject {
         }
     }
 
-    func addWishList(name: String, occasion: WishList.Occasion, eventDate: Date, ownerID: UUID) async {
-        let wishList = WishList(name: name, occasion: occasion, eventDate: eventDate, ownerID: ownerID)
+    func addWishList(name: String, description: String?, ownerID: UUID) async {
+        let wishList = WishList(name: name, description: description, ownerID: ownerID)
 
         guard !isDemo else {
             wishLists.append(wishList)
@@ -146,21 +161,19 @@ final class WishListController: ObservableObject {
 private struct WishListPayload: Encodable {
     let id: UUID
     let name: String
-    let occasion: String
-    let eventDate: Date
+    let description: String?
     let ownerID: UUID
 
     init(_ wishList: WishList) {
         id = wishList.id
         name = wishList.name
-        occasion = wishList.occasion.rawValue
-        eventDate = wishList.eventDate
+        description = wishList.description
         ownerID = wishList.ownerID
     }
 
+    // created_at settes av databasen (default now()).
     enum CodingKeys: String, CodingKey {
-        case id, name, occasion
-        case eventDate = "event_date"
+        case id, name, description
         case ownerID = "owner_id"
     }
 }

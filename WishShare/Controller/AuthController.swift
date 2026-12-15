@@ -39,7 +39,9 @@ final class AuthController: ObservableObject {
         do {
             let session = try await supabase.auth.signInWithOAuth(
                 provider: provider,
-                redirectTo: URL(string: "wishshare://auth-callback")
+                redirectTo: URL(string: "wishshare://auth-callback"),
+                // Uten dette logger Google automatisk inn med forrige konto.
+                queryParams: provider == .google ? [(name: "prompt", value: "select_account")] : []
             )
             currentUser = Self.makeUser(from: session.user)
             isLoggedIn = true
