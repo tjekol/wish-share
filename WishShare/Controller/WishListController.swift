@@ -16,6 +16,8 @@ final class WishListController: ObservableObject {
 
     /// Names of the owners of shared lists, looked up in `profiles`.
     @Published private var ownerNames: [UUID: String] = [:]
+    /// Names of whoever reserved a wish. Never populated for your own lists.
+    @Published private var reserverNames: [UUID: String] = [:]
 
     private var isDemo = false
     /// Set when fetching, so internal updates can refetch.
@@ -74,23 +76,108 @@ final class WishListController: ObservableObject {
         sharedWishLists = []
     }
 
-    /// Fetches own and shared lists. RLS returns both in one query, so they
-    /// are split by owner here instead.
+    /// Own lists deliberately leave out `is_reserved` and `reserved_by`, so the
+    /// owner's app never receives who reserved what. That is why this is two
+    /// queries rather than one filtered afterwards.
+    private static let ownListColumns =
+        "id, name, description, created_at, owner_id, wishes(id, name, description, price, link)"
+
     func fetchWishLists(for currentUserID: UUID) async {
         self.currentUserID = currentUserID
         guard !isDemo else { return }
         do {
-            let lists: [WishList] = try await supabase
+            wishLists = try await supabase
                 .from("wish_lists")
-                .select("*, wishes(*)")
+                .select(Self.ownListColumns)
+                .eq("owner_id", value: currentUserID)
                 .order("created_at")
                 .execute()
                 .value
 
-            wishLists = lists.filter { $0.ownerID == currentUserID }
-            sharedWishLists = lists.filter { $0.ownerID != currentUserID }
+            sharedWishLists = try await supabase
+                .from("wish_lists")
+                .select("*, wishes(*)")
+                .neq("owner_id", value: currentUserID)
+                .order("created_at")
+                .execute()
+                .value
 
             await fetchOwnerNames(for: sharedWishLists)
+            await fetchReserverNames(for: sharedWishLists)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Name of whoever reserved a wish. Only ever available on shared lists.
+    func reserverName(for wish: Wish) -> String? {
+        guard let reservedBy = wish.reservedBy else { return nil }
+        if isDemo {
+            return User.mockSearchable.first { $0.id == reservedBy }?.name
+        }
+        return reserverNames[reservedBy]
+    }
+
+    /// True when the signed-in user is the one holding the reservation.
+    func isReservedByCurrentUser(_ wish: Wish) -> Bool {
+        wish.reservedBy != nil && wish.reservedBy == currentUserID
+    }
+
+    func reserve(_ wish: Wish) async {
+        guard !isDemo else {
+            setReservation(on: wish, to: currentUserID)
+            return
+        }
+
+        do {
+            try await supabase
+                .rpc("reserve_wish", params: ["wish_id": wish.id])
+                .execute()
+            await refresh()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func unreserve(_ wish: Wish) async {
+        guard !isDemo else {
+            setReservation(on: wish, to: nil)
+            return
+        }
+
+        do {
+            try await supabase
+                .rpc("unreserve_wish", params: ["wish_id": wish.id])
+                .execute()
+            await refresh()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func setReservation(on wish: Wish, to reservedBy: UUID?) {
+        for list in sharedWishLists.indices {
+            guard let index = sharedWishLists[list].wishes.firstIndex(where: { $0.id == wish.id }) else { continue }
+            sharedWishLists[list].wishes[index].isReserved = reservedBy != nil
+            sharedWishLists[list].wishes[index].reservedBy = reservedBy
+        }
+    }
+
+    private func fetchReserverNames(for lists: [WishList]) async {
+        let ids = Set(lists.flatMap(\.wishes).compactMap(\.reservedBy))
+            .subtracting(reserverNames.keys)
+        guard !ids.isEmpty else { return }
+
+        do {
+            let users: [User] = try await supabase
+                .from("profiles")
+                .select()
+                .in("id", values: ids.map(\.uuidString))
+                .execute()
+                .value
+            for user in users {
+                reserverNames[user.id] = user.name
+            }
         } catch {
             errorMessage = error.localizedDescription
         }

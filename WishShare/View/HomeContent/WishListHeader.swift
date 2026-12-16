@@ -15,50 +15,54 @@ struct WishListHeader: View {
     var onAddWish: (() -> Void)?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(wishList.name)
-                .font(.title)
-                .fontDesign(.serif)
-                .foregroundStyle(.primary)
-
-            if let description = wishList.description {
-                Text(description)
-                    .font(.subheadline)
-                    .fontDesign(.serif)
-                    .foregroundStyle(.secondary)
-            }
-            
+        VStack(alignment: .leading) {
             if let ownerName {
                 Text(isShared ? "Delt av \(ownerName)" : ownerName)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                    .padding(.bottom)
             }
-            HStack(spacing: 12) {
-                if let onShare {
-                    Button(action: onShare) {
-                        Label("Del liste", systemImage: "square.and.arrow.up")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                    }
-                    .padding(.vertical, 20)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(wishList.name)
+                    .font(.title)
+                    .fontDesign(.serif)
                     .foregroundStyle(.primary)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemGroupedBackground)))
-                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(.separator)))
-                }
-
-                if let onAddWish {
-                    Button(action: onAddWish) {
-                        Label("Legg til ønske", systemImage: "plus")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                    }
-                    .padding(.vertical, 20)
-                    .foregroundStyle(.white)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(Color.accentColor))
+                if let description = wishList.description {
+                    Text(description)
+                        .font(.body)
+                        .foregroundStyle(.secondary)
                 }
             }
-            .padding(.top)
-            .buttonStyle(.plain)
+            // Without this the empty HStack still contributes its top padding,
+            // leaving a gap under the title on lists you do not own.
+            if onShare != nil || onAddWish != nil {
+                HStack(spacing: 12) {
+                    if let onShare {
+                        Button(action: onShare) {
+                            Label("Del liste", systemImage: "square.and.arrow.up")
+                                .font(.headline)
+                                .frame(maxWidth: .infinity)
+                        }
+                        .padding(.vertical, 20)
+                        .foregroundStyle(.primary)
+                        .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemGroupedBackground)))
+                        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(.separator)))
+                    }
+
+                    if let onAddWish {
+                        Button(action: onAddWish) {
+                            Label("Legg til ønske", systemImage: "plus")
+                                .font(.headline)
+                                .frame(maxWidth: .infinity)
+                        }
+                        .padding(.vertical, 20)
+                        .foregroundStyle(.white)
+                        .background(RoundedRectangle(cornerRadius: 12).fill(Color.accentColor))
+                    }
+                }
+                .padding(.top)
+                .buttonStyle(.plain)
+            }
         }
         .padding()
         .background(Color(.systemGroupedBackground))
