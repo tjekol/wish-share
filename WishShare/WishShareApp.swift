@@ -12,6 +12,7 @@ struct WishShareApp: App {
     @StateObject private var authController = AuthController()
     @StateObject private var wishListController = WishListController()
     @StateObject private var addFriendsController = AddFriendsController()
+    @StateObject private var languageController = LanguageController()
 
     var body: some Scene {
         WindowGroup {
@@ -20,5 +21,6 @@ struct WishShareApp: App {
         .environmentObject(authController)
         .environmentObject(wishListController)
         .environmentObject(addFriendsController)
+        .environmentObject(languageController)
     }
 }

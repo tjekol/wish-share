@@ -9,6 +9,7 @@ struct ProfileView: View {
     @EnvironmentObject private var authController: AuthController
     @EnvironmentObject private var wishListController: WishListController
     @EnvironmentObject private var addFriendsController: AddFriendsController
+    @EnvironmentObject private var languageController: LanguageController
 
     var body: some View {
         NavigationStack {
@@ -33,9 +34,19 @@ struct ProfileView: View {
                 }
 
                 Section {
-                    Label("Instillinger", systemImage: "gear")
+                    Picker(selection: Binding(
+                        get: { languageController.language },
+                        set: { languageController.language = $0 }
+                    )) {
+                        ForEach(LanguageController.Language.allCases) { language in
+                            Text(language.title).tag(language)
+                        }
+                    } label: {
+                        Label("Språk", systemImage: "globe")
+                    }
+
+                    Label("Innstillinger", systemImage: "gear")
                     Label("Varslinger", systemImage: "bell")
-                    //Label("Privacy", systemImage: "lock")
                 }
 
                 Section {
@@ -61,4 +72,5 @@ struct ProfileView: View {
     ProfileView()
         .environmentObject(AuthController())
         .environmentObject(WishListController(demoData: true))
+        .environmentObject(LanguageController())
 }

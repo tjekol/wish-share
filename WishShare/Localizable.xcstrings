@@ -1,0 +1,350 @@
+{
+  "sourceLanguage" : "nb",
+  "strings" : {
+    "@%@" : {
+      "shouldTranslate" : false
+    },
+    "Avbryt" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel" } }
+      }
+    },
+    "Avslå" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Decline" } }
+      }
+    },
+    "Beskrivelse (valgfritt)" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Description (optional)" } }
+      }
+    },
+    "Bursdagsønsker🎂" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Birthday wishes🎂" } }
+      }
+    },
+    "Dato" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Date" } }
+      }
+    },
+    "Del liste" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Share list" } }
+      }
+    },
+    "Del ønsker med familie og venner!" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Share wishes with family and friends!" } }
+      }
+    },
+    "Delt av %@" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Shared by %@" } }
+      }
+    },
+    "Delt med deg" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Shared with you" } }
+      }
+    },
+    "Din profil" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your profile" } }
+      }
+    },
+    "Dine ønskelister" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your wishlists" } }
+      }
+    },
+    "Endre ønske" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Edit wish" } }
+      }
+    },
+    "Engelsk" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "English" } }
+      }
+    },
+    "Fant ingen registrerte brukere å søke blant." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No registered users to search." } }
+      }
+    },
+    "Fjern" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Remove" } }
+      }
+    },
+    "Forespørsler" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Requests" } }
+      }
+    },
+    "Fortsett med Apple" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Continue with Apple" } }
+      }
+    },
+    "Fortsett med Google" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Continue with Google" } }
+      }
+    },
+    "Godta" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Accept" } }
+      }
+    },
+    "Gå tilbake" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Go back" } }
+      }
+    },
+    "Hjem" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Home" } }
+      }
+    },
+    "Hva er ønskelisten til?" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "What is the wishlist for?" } }
+      }
+    },
+    "Hva ønsker du deg?" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "What do you wish for?" } }
+      }
+    },
+    "Ikke innlogget" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Not signed in" } }
+      }
+    },
+    "Ingen brukere" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No users" } }
+      }
+    },
+    "Ingen venner enda" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No friends yet" } }
+      }
+    },
+    "Ingen ønsker enda" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No wishes yet" } }
+      }
+    },
+    "Ingen ønskerlister enda" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No wishlists yet" } }
+      }
+    },
+    "Innstillinger" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Settings" } }
+      }
+    },
+    "Instillinger" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Settings" } }
+      }
+    },
+    "Lag en ønskeliste" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Create a wishlist" } }
+      }
+    },
+    "Lag en ønskeliste for å komme i gang!" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Create a wishlist to get started!" } }
+      }
+    },
+    "Lag ønskeliste" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Create wishlist" } }
+      }
+    },
+    "Legg inn detaljer, f.eks. farge, størrelse..." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add details, e.g. colour, size..." } }
+      }
+    },
+    "Legg til" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add" } }
+      }
+    },
+    "Legg til et ønske for å komme i gang." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add a wish to get started." } }
+      }
+    },
+    "Legg til venn" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add friend" } }
+      }
+    },
+    "Legg til venner" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add friends" } }
+      }
+    },
+    "Legg til venner for å dele ønskeliste" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add friends to share a wishlist" } }
+      }
+    },
+    "Legg til ønske" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add wish" } }
+      }
+    },
+    "Lim inn lenke til ønske" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Paste a link to the wish" } }
+      }
+    },
+    "Logg ut" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sign out" } }
+      }
+    },
+    "Navn på ønske" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Wish name" } }
+      }
+    },
+    "Noe gikk galt" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Something went wrong" } }
+      }
+    },
+    "Norsk" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Norwegian" } }
+      }
+    },
+    "Notat" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Note" } }
+      }
+    },
+    "OK" : {
+      "shouldTranslate" : false
+    },
+    "Pris" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Price" } }
+      }
+    },
+    "Profil" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Profile" } }
+      }
+    },
+    "Prøv demo" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Try demo" } }
+      }
+    },
+    "Rediger profil" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Edit profile" } }
+      }
+    },
+    "Reserver ønske" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Reserve wish" } }
+      }
+    },
+    "Sendte forespørsler" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sent requests" } }
+      }
+    },
+    "Sjekk ut ønskelisten min: %@" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Check out my wishlist: %@" } }
+      }
+    },
+    "Slett" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete" } }
+      }
+    },
+    "Slett liste" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete list" } }
+      }
+    },
+    "Slett ønske" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete wish" } }
+      }
+    },
+    "Svar venneforespørsel" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Answer friend request" } }
+      }
+    },
+    "Søk etter brukernavn" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Search by username" } }
+      }
+    },
+    "Søk etter venner" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Search for friends" } }
+      }
+    },
+    "Varslinger" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Notifications" } }
+      }
+    },
+    "Venner" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Friends" } }
+      }
+    },
+    "Venter" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pending" } }
+      }
+    },
+    "WishShare" : {
+      "shouldTranslate" : false
+    },
+    "Ønskeliste navn" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Wishlist name" } }
+      }
+    },
+    "Ønsker" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Wishes" } }
+      }
+    },
+    "Ditt navn" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your name" } }
+      }
+    },
+    "Språk" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Language" } }
+      }
+    },
+    "Systemspråk" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "System language" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}
