@@ -117,7 +117,7 @@ struct WishListView: View {
         .navigationTitle(wishList.name)
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $isPresentingCreateWish) {
-            CreateWishView(controller: controller, wishListID: wishListID)
+            WishFormView(controller: controller, wishListID: wishListID)
         }
         .navigationDestination(isPresented: $isPresentingShare) {
             ShareWishListView(wishList: wishList, controller: controller)
