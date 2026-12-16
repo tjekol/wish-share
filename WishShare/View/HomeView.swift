@@ -7,6 +7,7 @@ import SwiftUI
 
 struct HomeView: View {
     @EnvironmentObject private var controller: WishListController
+    @EnvironmentObject private var authController: AuthController
     @State private var isPresentingCreateWishList = false
     @State private var selectedWishList: WishList?
 
@@ -78,7 +79,7 @@ struct HomeView: View {
             .navigationTitle("WishShare")
             .navigationBarTitleDisplayMode(.inline)
             .task {
-                await controller.fetchWishLists()
+                await controller.fetchWishLists(for: authController.currentUserID)
             }
             .alert(
                 "Noe gikk galt",
@@ -103,6 +104,10 @@ struct HomeView: View {
 }
 
 #Preview {
-    HomeView()
+    let friends = AddFriendsController()
+    friends.loadDemoData()
+    return HomeView()
         .environmentObject(WishListController(demoData: true))
+        .environmentObject(AuthController())
+        .environmentObject(friends)
 }

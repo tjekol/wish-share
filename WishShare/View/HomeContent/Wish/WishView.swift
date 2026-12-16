@@ -66,19 +66,22 @@ struct WishView: View {
                         Label("Gå tilbake", systemImage: "xmark.circle")
                     }
                 }
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        // edit
-                    } label: {
-                        Label("Endre ønske", systemImage: "pencil")
+                // Endring og sletting hører til eieren av listen.
+                if controller.isOwned(wishListID) {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button {
+                            // edit
+                        } label: {
+                            Label("Endre ønske", systemImage: "pencil")
+                        }
                     }
-                }
-                ToolbarItem(placement: .destructiveAction) {
-                    Button(role: .destructive) {
-                        Task { await controller.deleteWish(to: wishListID, wish) }
-                        dismiss()
-                    } label: {
-                        Label("Slett ønske", systemImage: "trash")
+                    ToolbarItem(placement: .destructiveAction) {
+                        Button(role: .destructive) {
+                            Task { await controller.deleteWish(to: wishListID, wish) }
+                            dismiss()
+                        } label: {
+                            Label("Slett ønske", systemImage: "trash")
+                        }
                     }
                 }
             }
