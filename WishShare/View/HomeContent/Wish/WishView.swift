@@ -10,8 +10,21 @@ import SwiftUI
 struct WishView: View {
     @ObservedObject var controller: WishListController
     let wishListID: WishList.ID
-    let wish: Wish
+    private let initialWish: Wish
+    @State private var isPresentingEdit = false
     @Environment(\.dismiss) private var dismiss
+
+    init(controller: WishListController, wishListID: WishList.ID, wish: Wish) {
+        self.controller = controller
+        self.wishListID = wishListID
+        self.initialWish = wish
+    }
+
+    /// Read back from the controller so an edit shows up here straight away.
+    /// Falls back to the value we were handed if the wish is gone.
+    private var wish: Wish {
+        controller.wish(id: initialWish.id, in: wishListID) ?? initialWish
+    }
 
     var body: some View {
         NavigationStack {
@@ -93,6 +106,9 @@ struct WishView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding()
             .backgroundStyle(Color(.secondarySystemBackground))
+            .navigationDestination(isPresented: $isPresentingEdit) {
+                WishFormView(controller: controller, wishListID: wishListID, editing: wish)
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
@@ -105,7 +121,7 @@ struct WishView: View {
                 if controller.isOwned(wishListID) {
                     ToolbarItem(placement: .primaryAction) {
                         Button {
-                            // edit
+                            isPresentingEdit = true
                         } label: {
                             Label("Endre ønske", systemImage: "pencil")
                         }

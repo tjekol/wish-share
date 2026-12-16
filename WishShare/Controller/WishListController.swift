@@ -30,6 +30,12 @@ final class WishListController: ObservableObject {
         wishLists.first { $0.id == id } ?? sharedWishLists.first { $0.id == id }
     }
 
+    /// Looked up fresh rather than held, so a view keeps showing the current
+    /// values after an edit refreshes the list.
+    func wish(id: Wish.ID, in wishListID: WishList.ID) -> Wish? {
+        wishList(id: wishListID)?.wishes.first { $0.id == id }
+    }
+
     /// Own lists can be deleted, but not reserved from.
     func isOwned(_ wishListID: WishList.ID) -> Bool {
         wishLists.contains { $0.id == wishListID }
@@ -320,6 +326,38 @@ final class WishListController: ObservableObject {
         }
     }
 
+    func updateWish(
+        to wishListID: WishList.ID,
+        _ wish: Wish,
+        name: String,
+        description: String,
+        price: Decimal?,
+        link: String?
+    ) async {
+        updateLocally(wish.id, in: wishListID) {
+            $0.name = name
+            $0.description = description
+            $0.price = price
+            $0.link = link
+        }
+
+        guard !isDemo else { return }
+
+        do {
+            // Only the edited fields are sent. A full row would also carry
+            // `is_reserved`, which the owner's copy never fetched and so always
+            // decodes as false — writing it back would wipe a reservation.
+            try await supabase
+                .from("wishes")
+                .update(WishEditPayload(name: name, description: description, price: price, link: link))
+                .eq("id", value: wish.id)
+                .execute()
+            await refresh()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
     func deleteWish(to wishListID: WishList.ID, _ wish: Wish) async {
         if let index = wishLists.firstIndex(where: { $0.id == wishListID }) {
             wishLists[index].wishes.removeAll { $0.id == wish.id }
@@ -335,6 +373,13 @@ final class WishListController: ObservableObject {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    private func updateLocally(_ wishID: Wish.ID, in wishListID: WishList.ID, _ change: (inout Wish) -> Void) {
+        guard let listIndex = wishLists.firstIndex(where: { $0.id == wishListID }),
+              let wishIndex = wishLists[listIndex].wishes.firstIndex(where: { $0.id == wishID })
+        else { return }
+        change(&wishLists[listIndex].wishes[wishIndex])
     }
 
     private func appendLocally(_ wish: Wish, to wishListID: WishList.ID) {
@@ -399,4 +444,13 @@ private struct WishPayload: Encodable {
         case wishListID = "wish_list_id"
         case isReserved = "is_reserved"
     }
+}
+
+/// The subset of columns the edit form owns. Deliberately without the
+/// reservation columns, which the owner must never write.
+private struct WishEditPayload: Encodable {
+    let name: String
+    let description: String
+    let price: Decimal?
+    let link: String?
 }
