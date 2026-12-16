@@ -73,4 +73,5 @@ struct CreateWishListView: View {
     NavigationStack {
         CreateWishListView(controller: WishListController())
     }
+    .environmentObject(AuthController())
 }
