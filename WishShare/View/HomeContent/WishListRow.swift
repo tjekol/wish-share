@@ -7,7 +7,7 @@ import SwiftUI
 
 struct WishListRow: View {
     let wishList: WishList
-    /// Navn på den som laget listen. Utelates for egne lister.
+    /// Name of whoever created the list. Omitted for your own lists.
     var ownerName: String?
 
     var body: some View {

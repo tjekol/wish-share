@@ -10,7 +10,7 @@ struct AddFriendView: View {
     @EnvironmentObject private var authController: AuthController
     @State private var searchText: String = ""
 
-    /// Alle andre registrerte brukere – innlogget bruker vises ikke.
+    /// Every other registered user; the signed-in user is not shown.
     private var availableUsers: [User] {
         controller.userList.filter { $0.id != authController.currentUserID }
     }

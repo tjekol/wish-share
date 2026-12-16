@@ -41,8 +41,8 @@ final class AddFriendsController: ObservableObject {
         friendRows = []
     }
 
-    /// Registrerte brukere. Supabase eksponerer ikke `auth.users`, så disse
-    /// hentes fra `profiles`-tabellen. I demo brukes mockbrukere i stedet.
+    /// Registered users. Supabase does not expose `auth.users`, so these come
+    /// from the `profiles` table. Demo uses mock users instead.
     func fetchUsers() async {
         guard !isDemo else { return }
         do {
@@ -57,7 +57,7 @@ final class AddFriendsController: ObservableObject {
         }
     }
 
-    /// Henter venner og forespørsler. RLS gir kun rader der brukeren selv er part.
+    /// Fetches friends and requests. RLS only returns rows the user is party to.
     func fetchFriends(for currentUserID: UUID) async {
         guard !isDemo else { return }
         do {
@@ -90,7 +90,7 @@ final class AddFriendsController: ObservableObject {
         }
     }
 
-    /// Id-en til en sendt forespørsel som ennå ikke er besvart, om den finnes.
+    /// Id of a sent request that has not been answered yet, if there is one.
     func sentRequestID(to user: User) -> UUID? {
         outgoingRequests.first { $0.user.id == user.id }?.id
     }
@@ -140,7 +140,7 @@ final class AddFriendsController: ObservableObject {
         }
     }
 
-    /// Avslag og «fjern venn» er samme operasjon: raden slettes.
+    /// Declining and unfriending are the same operation: the row is deleted.
     func removeFriendRow(_ friendID: UUID, currentUserID: UUID) async {
         guard !isDemo else {
             incomingRequests.removeAll { $0.id == friendID }
@@ -185,7 +185,7 @@ final class AddFriendsController: ObservableObject {
     }
 }
 
-// `status` og `created_at` settes av databasen.
+// `status` and `created_at` are set by the database.
 private struct FriendPayload: Encodable {
     let id: UUID
     let senderID: UUID

@@ -46,7 +46,7 @@ struct LoginView: View {
                     .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color(.separator)))
             }
 
-            // Krever betalt Apple Developer-medlemskap (Services ID) før den kan slås på.
+            // Needs a paid Apple Developer membership (Services ID) before it can be enabled.
             Button {
                 Task { await authController.signIn(with: .apple) }
             } label: {

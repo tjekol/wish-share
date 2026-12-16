@@ -41,7 +41,7 @@ struct WishView: View {
                     Link(link, destination: url)
                 }
                 Spacer()
-                // Man reserverer bare ønsker på andres lister, ikke sine egne.
+                // You only reserve wishes on other people's lists, not your own.
                 if !controller.isOwned(wishListID) {
                     Button {
 
