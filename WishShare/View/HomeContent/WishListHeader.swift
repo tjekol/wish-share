@@ -8,9 +8,9 @@ import SwiftUI
 struct WishListHeader: View {
     let wishList: WishList
     var ownerName: String?
-    /// Styrer om eieren presenteres som «Delt av …» eller bare med navn.
+    /// Controls whether the owner reads as "Delt av ..." or just the name.
     var isShared: Bool = false
-    /// Begge utelates for lister man ikke eier.
+    /// Both are omitted for lists you do not own.
     var onShare: (() -> Void)?
     var onAddWish: (() -> Void)?
 
@@ -65,7 +65,7 @@ struct WishListHeader: View {
     }
 }
 
-// Mockdata for forhåndsvisning: dekker tilfellene som påvirker avstandene.
+// Preview mock data: covers the cases that affect spacing.
 private extension WishList {
     static let previewFull = WishList(
         name: "30-årsdagen min 🎂",
