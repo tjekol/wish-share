@@ -11,23 +11,23 @@ import Supabase
 @MainActor
 final class WishListController: ObservableObject {
     @Published var wishLists: [WishList] = []
-    // TODO: Hentes fra Supabase når deling er implementert. Kun mockdata i demo.
+    // TODO: Fetch from Supabase once sharing is implemented. Mock data in demo only.
     @Published var sharedWishLists: [WishList] = []
     @Published var errorMessage: String?
 
     private var isDemo = false
 
-    /// Ønskelisten med denne id-en, enten den er egen eller delt.
+    /// The wishlist with this id, whether it is owned or shared.
     func wishList(id: WishList.ID) -> WishList? {
         wishLists.first { $0.id == id } ?? sharedWishLists.first { $0.id == id }
     }
 
-    /// Egne lister kan slettes, men ikke reserveres fra.
+    /// Own lists can be deleted, but not reserved from.
     func isOwned(_ wishListID: WishList.ID) -> Bool {
         wishLists.contains { $0.id == wishListID }
     }
 
-    // TODO: Slå opp i ekte brukere når deling hentes fra Supabase.
+    // TODO: Look up real users once sharing is fetched from Supabase.
     func ownerName(for wishList: WishList) -> String? {
         User.mockFriends.first { $0.id == wishList.ownerID }?.name
     }
@@ -156,8 +156,8 @@ final class WishListController: ObservableObject {
     }
 }
 
-// Egne payloads for skriving: modellene inneholder felter som ikke finnes
-// som kolonner (WishList.wishes) eller mangler felter som trengs (wish_list_id).
+// Separate write payloads: the models carry fields that are not columns
+// (WishList.wishes) or lack ones the table needs (wish_list_id).
 private struct WishListPayload: Encodable {
     let id: UUID
     let name: String
@@ -171,7 +171,7 @@ private struct WishListPayload: Encodable {
         ownerID = wishList.ownerID
     }
 
-    // created_at settes av databasen (default now()).
+    // created_at is set by the database (default now()).
     enum CodingKeys: String, CodingKey {
         case id, name, description
         case ownerID = "owner_id"

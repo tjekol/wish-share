@@ -108,7 +108,7 @@ struct FriendsView: View {
         }
     }
 
-    /// Samme kortutforming som ønskelistene på hjemskjermen.
+    /// Same card styling as the wishlists on the home screen.
     private func friendCard<Actions: View>(
         _ user: User,
         @ViewBuilder actions: () -> Actions = { EmptyView() }

@@ -24,13 +24,13 @@ struct Friend: Identifiable, Hashable, Codable {
         case createdAt = "created_at"
     }
 
-    /// Den andre parten i vennskapet, sett fra en gitt bruker.
+    /// The other party in the friendship, seen from a given user.
     func otherPartyID(from userID: UUID) -> UUID {
         senderID == userID ? receiverID : senderID
     }
 }
 
-/// En forespørsel koblet sammen med profilen til den andre parten.
+/// A request paired with the other party's profile.
 struct FriendRequest: Identifiable, Hashable {
     let friend: Friend
     let user: User
@@ -39,7 +39,7 @@ struct FriendRequest: Identifiable, Hashable {
 }
 
 extension Friend {
-    /// Forholdet mellom innlogget bruker og en annen bruker.
+    /// The relationship between the signed-in user and another user.
     enum Relationship: Hashable {
         case none
         case requestSent

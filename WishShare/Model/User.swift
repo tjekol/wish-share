@@ -18,8 +18,8 @@ struct User: Identifiable, Hashable, Codable {
 }
 
 extension User {
-    // Midlertidig bruker frem til ekte innlogging er på plass. Fast id slik at
-    // ønskelister laget i én økt fortsatt har samme eier ved neste oppstart.
+    // Temporary user until real sign-in is in place. Fixed id so wishlists
+    // created in one session keep the same owner on the next launch.
     static let test = User(
         id: UUID(uuidString: "00000000-0000-0000-0000-000000000001")!,
         username: "demo",
@@ -27,7 +27,7 @@ extension User {
         createdAt: .now
     )
 
-    // Mockvenner frem til venner hentes fra Supabase.
+    // Mock friends until friends are fetched from Supabase.
     static let ingrid = User(
         id: UUID(uuidString: "00000000-0000-0000-0000-0000000000a1")!,
         username: "ingridsol",
@@ -51,7 +51,7 @@ extension User {
 
     static let mockFriends: [User] = [ingrid, mathias]
 
-    // Søkbare mockbrukere i demo. Utenfor demo hentes de fra `profiles` i Supabase.
+    // Searchable mock users in demo. Outside demo they come from `profiles`.
     static let mockSearchable: [User] = [
         ingrid,
         mathias,

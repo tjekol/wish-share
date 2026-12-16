@@ -21,7 +21,7 @@ struct WishList: Identifiable, Hashable, Codable {
 }
 
 extension WishList {
-    // Mockdata frem til deling hentes fra Supabase.
+    // Mock data until sharing is fetched from Supabase.
     static let mockShared: [WishList] = [
         WishList(
             name: "Bursdagsønsker",

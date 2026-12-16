@@ -15,19 +15,19 @@ final class AuthController: ObservableObject {
     @Published var isAuthenticating = false
     @Published var errorMessage: String?
 
-    // Eier-id som brukes når ingen er logget inn.
+    // Owner id used when nobody is signed in.
     var currentUserID: UUID {
         currentUser?.id ?? User.test.id
     }
 
-    /// Henter en eksisterende Supabase-sesjon slik at man forblir innlogget mellom omstarter.
+    /// Restores an existing Supabase session so the user stays signed in across launches.
     func restoreSession() async {
         do {
             let session = try await supabase.auth.session
             currentUser = Self.makeUser(from: session.user)
             isLoggedIn = true
         } catch {
-            // Ingen lagret sesjon – bruker må logge inn.
+            // No stored session - the user has to sign in.
             isLoggedIn = false
         }
     }
@@ -40,7 +40,7 @@ final class AuthController: ObservableObject {
             let session = try await supabase.auth.signInWithOAuth(
                 provider: provider,
                 redirectTo: URL(string: "wishshare://auth-callback"),
-                // Uten dette logger Google automatisk inn med forrige konto.
+                // Without this, Google silently reuses the previous account.
                 queryParams: provider == .google ? [(name: "prompt", value: "select_account")] : []
             )
             currentUser = Self.makeUser(from: session.user)
