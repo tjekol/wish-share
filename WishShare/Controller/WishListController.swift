@@ -11,11 +11,17 @@ import Supabase
 @MainActor
 final class WishListController: ObservableObject {
     @Published var wishLists: [WishList] = []
-    // TODO: Fetch from Supabase once sharing is implemented. Mock data in demo only.
     @Published var sharedWishLists: [WishList] = []
     @Published var errorMessage: String?
 
+    /// Navn på eierne av delte lister, slått opp i `profiles`.
+    @Published private var ownerNames: [UUID: String] = [:]
+
     private var isDemo = false
+    /// Settes ved henting, slik at interne oppdateringer kan hente på nytt.
+    private var currentUserID: UUID?
+    /// Deling i demo lever bare i minnet.
+    private var demoShares: [UUID: [User]] = [:]
 
     /// The wishlist with this id, whether it is owned or shared.
     func wishList(id: WishList.ID) -> WishList? {
@@ -27,9 +33,11 @@ final class WishListController: ObservableObject {
         wishLists.contains { $0.id == wishListID }
     }
 
-    // TODO: Look up real users once sharing is fetched from Supabase.
     func ownerName(for wishList: WishList) -> String? {
-        User.mockFriends.first { $0.id == wishList.ownerID }?.name
+        if isDemo {
+            return User.mockFriends.first { $0.id == wishList.ownerID }?.name
+        }
+        return ownerNames[wishList.ownerID]
     }
 
     init(demoData: Bool = false) {
@@ -66,15 +74,107 @@ final class WishListController: ObservableObject {
         sharedWishLists = []
     }
 
-    func fetchWishLists() async {
+    /// Henter egne og delte lister. RLS gir begge deler i samme spørring, så
+    /// de skilles på eier her i stedet.
+    func fetchWishLists(for currentUserID: UUID) async {
+        self.currentUserID = currentUserID
         guard !isDemo else { return }
         do {
-            wishLists = try await supabase
+            let lists: [WishList] = try await supabase
                 .from("wish_lists")
                 .select("*, wishes(*)")
                 .order("created_at")
                 .execute()
                 .value
+
+            wishLists = lists.filter { $0.ownerID == currentUserID }
+            sharedWishLists = lists.filter { $0.ownerID != currentUserID }
+
+            await fetchOwnerNames(for: sharedWishLists)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func refresh() async {
+        guard let currentUserID else { return }
+        await fetchWishLists(for: currentUserID)
+    }
+
+    private func fetchOwnerNames(for lists: [WishList]) async {
+        let ownerIDs = Set(lists.map(\.ownerID)).subtracting(ownerNames.keys)
+        guard !ownerIDs.isEmpty else { return }
+
+        do {
+            let owners: [User] = try await supabase
+                .from("profiles")
+                .select()
+                .in("id", values: ownerIDs.map(\.uuidString))
+                .execute()
+                .value
+            for owner in owners {
+                ownerNames[owner.id] = owner.name
+            }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Hvem listen er delt med, sammen med profilene deres.
+    func sharedToUsers(for wishListID: WishList.ID) async -> [User] {
+        guard !isDemo else { return demoShares[wishListID] ?? [] }
+
+        do {
+            let shares: [SharedList] = try await supabase
+                .from("shared_lists")
+                .select()
+                .eq("wish_list_id", value: wishListID)
+                .execute()
+                .value
+
+            guard !shares.isEmpty else { return [] }
+
+            return try await supabase
+                .from("profiles")
+                .select()
+                .in("id", values: shares.map(\.userID.uuidString))
+                .execute()
+                .value
+        } catch {
+            errorMessage = error.localizedDescription
+            return []
+        }
+    }
+
+    func share(_ wishListID: WishList.ID, with user: User) async {
+        guard !isDemo else {
+            demoShares[wishListID, default: []].append(user)
+            return
+        }
+
+        do {
+            try await supabase
+                .from("shared_lists")
+                .insert(SharedListPayload(wishListID: wishListID, userID: user.id))
+                .execute()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func revokeShare(_ wishListID: WishList.ID, from user: User) async {
+        guard !isDemo else {
+            demoShares[wishListID]?.removeAll { $0.id == user.id }
+            return
+        }
+
+        do {
+            try await supabase
+                .from("shared_lists")
+                .delete()
+                .eq("wish_list_id", value: wishListID)
+                .eq("user_id", value: user.id)
+                .execute()
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -93,7 +193,7 @@ final class WishListController: ObservableObject {
                 .from("wish_lists")
                 .insert(WishListPayload(wishList))
                 .execute()
-            await fetchWishLists()
+            await refresh()
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -127,7 +227,7 @@ final class WishListController: ObservableObject {
                 .from("wishes")
                 .insert(WishPayload(wish, wishListID: wishListID))
                 .execute()
-            await fetchWishLists()
+            await refresh()
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -175,6 +275,16 @@ private struct WishListPayload: Encodable {
     enum CodingKeys: String, CodingKey {
         case id, name, description
         case ownerID = "owner_id"
+    }
+}
+
+private struct SharedListPayload: Encodable {
+    let wishListID: UUID
+    let userID: UUID
+
+    enum CodingKeys: String, CodingKey {
+        case wishListID = "wish_list_id"
+        case userID = "user_id"
     }
 }
 
