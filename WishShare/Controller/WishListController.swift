@@ -14,13 +14,13 @@ final class WishListController: ObservableObject {
     @Published var sharedWishLists: [WishList] = []
     @Published var errorMessage: String?
 
-    /// Navn på eierne av delte lister, slått opp i `profiles`.
+    /// Names of the owners of shared lists, looked up in `profiles`.
     @Published private var ownerNames: [UUID: String] = [:]
 
     private var isDemo = false
-    /// Settes ved henting, slik at interne oppdateringer kan hente på nytt.
+    /// Set when fetching, so internal updates can refetch.
     private var currentUserID: UUID?
-    /// Deling i demo lever bare i minnet.
+    /// Sharing in demo lives in memory only.
     private var demoShares: [UUID: [User]] = [:]
 
     /// The wishlist with this id, whether it is owned or shared.
@@ -74,8 +74,8 @@ final class WishListController: ObservableObject {
         sharedWishLists = []
     }
 
-    /// Henter egne og delte lister. RLS gir begge deler i samme spørring, så
-    /// de skilles på eier her i stedet.
+    /// Fetches own and shared lists. RLS returns both in one query, so they
+    /// are split by owner here instead.
     func fetchWishLists(for currentUserID: UUID) async {
         self.currentUserID = currentUserID
         guard !isDemo else { return }
@@ -120,7 +120,7 @@ final class WishListController: ObservableObject {
         }
     }
 
-    /// Hvem listen er delt med, sammen med profilene deres.
+    /// Who the list is shared with, along with their profiles.
     func sharedToUsers(for wishListID: WishList.ID) async -> [User] {
         guard !isDemo else { return demoShares[wishListID] ?? [] }
 

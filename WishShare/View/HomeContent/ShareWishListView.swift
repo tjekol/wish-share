@@ -13,7 +13,7 @@ struct ShareWishListView: View {
 
     @State private var sharedWith: [User] = []
 
-    /// Venner som ennå ikke har tilgang.
+    /// Friends who do not have access yet.
     private var available: [User] {
         friendsController.friends.filter { friend in
             !sharedWith.contains { $0.id == friend.id }
@@ -22,8 +22,8 @@ struct ShareWishListView: View {
 
     var body: some View {
         List {
-            // Når alle vennene har tilgang faller hele seksjonen bort; har man
-            // ingen venner i det hele tatt er tomtilstanden fortsatt nyttig.
+            // The whole section disappears once every friend has access; with no
+            // friends at all the empty state is still worth showing.
             if friendsController.friends.isEmpty {
                 Section("Venner") {
                     ContentUnavailableView(
@@ -99,7 +99,7 @@ struct ShareWishListView: View {
         sharedWith = await controller.sharedToUsers(for: wishList.id)
     }
 
-    /// Samme kortutforming som i FriendsView.
+    /// Same card styling as in FriendsView.
     private func userCard<Actions: View>(
         _ user: User,
         @ViewBuilder actions: () -> Actions
