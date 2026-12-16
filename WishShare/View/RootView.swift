@@ -7,6 +7,7 @@ import SwiftUI
 
 struct RootView: View {
     @EnvironmentObject private var authController: AuthController
+    @EnvironmentObject private var languageController: LanguageController
 
     var body: some View {
         Group {
@@ -16,6 +17,7 @@ struct RootView: View {
                 LoginView()
             }
         }
+        .environment(\.locale, languageController.locale ?? Locale.autoupdatingCurrent)
         .task {
             await authController.restoreSession()
         }
@@ -27,4 +29,5 @@ struct RootView: View {
         .environmentObject(AuthController())
         .environmentObject(WishListController())
         .environmentObject(AddFriendsController())
+        .environmentObject(LanguageController())
 }
