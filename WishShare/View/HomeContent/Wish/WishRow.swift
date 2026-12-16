@@ -9,6 +9,11 @@ import SwiftUI
 
 struct WishRow: View {
     let wish: Wish
+    /// Who holds the reservation. Never passed on the owner's own lists.
+    /// Name of whoever reserved it. Nil when it is free, or when you reserved
+    /// it yourself and `reservedByYou` says so instead.
+    var reservedBy: String?
+    var reservedByYou: Bool = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -27,6 +32,20 @@ struct WishRow: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
+
+                // Separate strings rather than interpolating "deg", so both
+                // translate naturally.
+                if reservedByYou {
+                    Label("Reservert av deg", systemImage: "gift.fill")
+                        .font(.footnote)
+                        .foregroundStyle(Color.accentColor)
+                        .padding(.top, 2)
+                } else if let reservedBy {
+                    Label("Reservert av \(reservedBy)", systemImage: "gift.fill")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .padding(.top, 2)
+                }
             }
 
             Spacer(minLength: 0)
@@ -44,7 +63,14 @@ struct WishRow: View {
 #Preview {
     VStack {
         WishRow(wish: Wish(name: "HiLo", description: "Kortspill", price: 275, isReserved: false))
-        WishRow(wish: Wish(name: "Votter", description: "Beige", price: 120, isReserved: true))
+        WishRow(
+            wish: Wish(name: "Votter", description: "Beige", price: 120, isReserved: true),
+            reservedBy: "Ingrid Solberg"
+        )
+        WishRow(
+            wish: Wish(name: "Kaffekvern", description: "Gjerne manuell", price: 749, isReserved: true),
+            reservedByYou: true
+        )
     }
     .padding()
 }
