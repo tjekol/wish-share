@@ -41,6 +41,13 @@ extension User {
         name: "Mathias Berg",
         createdAt: .now
     )
+    
+    static let sofie = User(
+        id: UUID(uuidString: "00000000-0000-0000-0000-0000000000a3")!,
+        username: "sofieh",
+        name: "Sofie Haugen",
+        createdAt: .now
+    )
 
     static let mockFriends: [User] = [ingrid, mathias]
 
@@ -48,11 +55,9 @@ extension User {
     static let mockSearchable: [User] = [
         ingrid,
         mathias,
-        User(username: "hkolnes", name: "Henriette Kolnes", createdAt: .now),
-        User(username: "kassa05", name: "Kasper Sand", createdAt: .now),
-        User(username: "kolken40", name: "Kenneth Olsen", createdAt: .now),
-        User(username: "sofieh", name: "Sofie Haugen", createdAt: .now),
+        sofie,
         User(username: "jonasl", name: "Jonas Lie", createdAt: .now),
         User(username: "amaliar", name: "Amalie Ruud", createdAt: .now),
+        User(username: "martin.aas", name: "Martin Aas", createdAt: .now),
     ]
 }

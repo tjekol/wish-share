@@ -25,12 +25,18 @@ struct AddFriendView: View {
 
     var body: some View {
         List(filteredUsers) { user in
-            VStack(alignment: .leading, spacing: 2) {
-                Text(user.name)
-                    .font(.headline)
-                Text("@\(user.username)")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(user.name)
+                        .font(.headline)
+                    Text("@\(user.username)")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+
+                Spacer()
+
+                relationshipControl(for: user)
             }
         }
         .overlay {
@@ -44,10 +50,44 @@ struct AddFriendView: View {
         }
         .task {
             await controller.fetchUsers()
+            await controller.fetchFriends(for: authController.currentUserID)
         }
         .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Søk etter venner")
         .navigationTitle("Legg til venner")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    @ViewBuilder
+    private func relationshipControl(for user: User) -> some View {
+        switch controller.relationship(with: user) {
+        case .none:
+            Button("Legg til") {
+                Task { await controller.sendRequest(to: user, from: authController.currentUserID) }
+            }
+            .buttonStyle(.bordered)
+            .buttonBorderShape(.capsule)
+
+        case .requestSent:
+            Button("Avbryt") {
+                guard let requestID = controller.sentRequestID(to: user) else { return }
+                Task {
+                    await controller.removeFriendRow(requestID, currentUserID: authController.currentUserID)
+                }
+            }
+            .buttonStyle(.bordered)
+            .buttonBorderShape(.capsule)
+            .tint(.secondary)
+
+        case .requestReceived:
+            Label("Svar venneforespørsel", systemImage: "")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+
+        case .friends:
+            Label("Venner", systemImage: "checkmark")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
     }
 }
 
