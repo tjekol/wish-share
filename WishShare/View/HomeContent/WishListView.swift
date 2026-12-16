@@ -22,7 +22,7 @@ struct WishListView: View {
         controller.isOwned(wishListID)
     }
 
-    /// Eieren ser alle ønskene samlet; andre får de reserverte for seg.
+    /// The owner sees every wish together; others get reserved ones separately.
     private var availableWishes: [Wish] {
         isOwned ? wishList.wishes : wishList.wishes.filter { !$0.isReserved }
     }
@@ -94,8 +94,8 @@ struct WishListView: View {
             .listRowBackground(Color.clear)
             .fontDesign(.serif)
 
-            // Eieren skal ikke se hva som er reservert, så gruppen vises
-            // bare for dem listen er delt med.
+            // The owner must not see what has been reserved, so this group is
+            // shown only to the people the list is shared with.
             if !reservedWishes.isEmpty {
                 Section("Reserverte ønsker") {
                     ForEach(reservedWishes) { wish in
