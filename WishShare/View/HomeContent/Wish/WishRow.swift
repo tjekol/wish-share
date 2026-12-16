@@ -11,19 +11,29 @@ struct WishRow: View {
     let wish: Wish
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(wish.name)
-                .font(.title3)
-            if !wish.description.isEmpty {
-                Text(wish.description)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(wish.name)
+                    .font(.headline)
+
+                if let price = wish.price {
+                    Text(price, format: .currency(code: "NOK"))
+                        .font(.subheadline)
+                        .foregroundStyle(Color.accentColor)
+                }
+
+                if !wish.description.isEmpty {
+                    Text(wish.description)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
             }
-            if let price = wish.price {
-                Text(price, format: .currency(code: "NOK"))
-                    .font(.subheadline)
-                    .foregroundStyle(Color.accentColor)
-            }
+
+            Spacer(minLength: 0)
+
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tertiary)
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -32,6 +42,9 @@ struct WishRow: View {
 }
 
 #Preview {
-    WishRow(wish: Wish(name: "HiLo", description: "Kortspill", price: 275, isReserved: false))
-        .padding()
+    VStack {
+        WishRow(wish: Wish(name: "HiLo", description: "Kortspill", price: 275, isReserved: false))
+        WishRow(wish: Wish(name: "Votter", description: "Beige", price: 120, isReserved: true))
+    }
+    .padding()
 }

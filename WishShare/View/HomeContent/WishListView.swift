@@ -8,7 +8,9 @@ import SwiftUI
 struct WishListView: View {
     let wishListID: WishList.ID
     @ObservedObject var controller: WishListController
+    @EnvironmentObject private var authController: AuthController
     @State private var isPresentingCreateWish = false
+    @State private var isPresentingShare = false
     @State private var selectedWish: Wish?
     @Environment(\.dismiss) private var dismiss
 
@@ -20,6 +22,36 @@ struct WishListView: View {
         controller.isOwned(wishListID)
     }
 
+    /// Eieren ser alle ønskene samlet; andre får de reserverte for seg.
+    private var availableWishes: [Wish] {
+        isOwned ? wishList.wishes : wishList.wishes.filter { !$0.isReserved }
+    }
+
+    private var reservedWishes: [Wish] {
+        isOwned ? [] : wishList.wishes.filter(\.isReserved)
+    }
+
+    @ViewBuilder
+    private func wishButton(_ wish: Wish) -> some View {
+        Button {
+            selectedWish = wish
+        } label: {
+            WishRow(wish: wish)
+        }
+        .buttonStyle(.plain)
+        .listRowInsets(EdgeInsets(top: 3, leading: 16, bottom: 3, trailing: 16))
+        .swipeActions(edge: .trailing) {
+            // Kun eieren kan slette; RLS avviser det uansett.
+            if isOwned {
+                Button(role: .destructive) {
+                    Task { await controller.deleteWish(to: wishListID, wish) }
+                } label: {
+                    Label("Slett", systemImage: "trash")
+                }
+            }
+        }
+    }
+
     init(wishList: WishList, controller: WishListController) {
         self.wishListID = wishList.id
         self.controller = controller
@@ -28,44 +60,52 @@ struct WishListView: View {
     var body: some View {
         List {
             Section {
-                WishListHeader(wishList: wishList) {
-                    isPresentingCreateWish = true
-                }
+                WishListHeader(
+                    wishList: wishList,
+                    ownerName: isOwned ? authController.currentUser?.name : controller.ownerName(for: wishList),
+                    isShared: !isOwned,
+                    onShare: isOwned ? { isPresentingShare = true } : nil,
+                    onAddWish: isOwned ? { isPresentingCreateWish = true } : nil
+                )
             }
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
 
-            Section("Ønsker") {
+            Section {
                 if wishList.wishes.isEmpty {
                     ContentUnavailableView(
                         "Ingen ønsker enda",
                         systemImage: "gift",
-                        description: Text("Legg til et ønske for å komme i gang.")
+                        description: Text(
+                            isOwned
+                                ? "Legg til et ønske for å komme i gang."
+                                : "Denne listen har ingen ønsker enda."
+                        )
                     )
                     .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20))
                 } else {
-                    ForEach(wishList.wishes) { wish in
-                        Button {
-                            selectedWish = wish
-                        } label: {
-                            WishRow(wish: wish)
-                        }
-                        .buttonStyle(.plain)
-                        .listRowInsets(EdgeInsets(top: 3, leading: 16, bottom: 3, trailing: 16))
-                        .swipeActions(edge: .trailing) {
-                            Button(role: .destructive) {
-                                Task { await controller.deleteWish(to: wishListID, wish) }
-                            } label: {
-                                Label("Delete", systemImage: "trash")
-                            }
-                        }
+                    ForEach(availableWishes) { wish in
+                        wishButton(wish)
                     }
                 }
             }
             .listRowSeparator(.hidden)
             .listRowBackground(Color.clear)
             .fontDesign(.serif)
+
+            // Eieren skal ikke se hva som er reservert, så gruppen vises
+            // bare for dem listen er delt med.
+            if !reservedWishes.isEmpty {
+                Section("Reserverte ønsker") {
+                    ForEach(reservedWishes) { wish in
+                        wishButton(wish)
+                    }
+                }
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+                .fontDesign(.serif)
+            }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
@@ -75,17 +115,24 @@ struct WishListView: View {
         .navigationDestination(isPresented: $isPresentingCreateWish) {
             CreateWishView(controller: controller, wishListID: wishListID)
         }
+        .navigationDestination(isPresented: $isPresentingShare) {
+            ShareWishListView(wishList: wishList, controller: controller)
+        }
         .sheet(item: $selectedWish) { wish in
             WishView(controller: controller, wishListID: wishListID, wish: wish)
         }
         .toolbar {
             if isOwned {
-                ToolbarItem(placement: .destructiveAction) {
-                    Button {
-                        Task { await controller.deleteWishList(to: wishListID) }
-                        dismiss()
+                ToolbarItem(placement: .primaryAction) {
+                    Menu {
+                        Button(role: .destructive) {
+                            Task { await controller.deleteWishList(to: wishListID) }
+                            dismiss()
+                        } label: {
+                            Label("Slett liste", systemImage: "trash")
+                        }
                     } label: {
-                        Label("Slett liste", systemImage: "trash")
+                        Label("Mer", systemImage: "ellipsis")
                     }
                 }
             }
@@ -95,7 +142,11 @@ struct WishListView: View {
 
 #Preview {
     let controller = WishListController(demoData: true)
-    NavigationStack {
+    let friends = AddFriendsController()
+    friends.loadDemoData()
+    return NavigationStack {
         WishListView(wishList: controller.wishLists[0], controller: controller)
     }
+    .environmentObject(AuthController())
+    .environmentObject(friends)
 }
